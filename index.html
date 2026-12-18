@@ -1,0 +1,1708 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ලොතරැයි QR පරීක්ෂකය | NLB &amp; DLB</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --dlb: #065f46;
+      --nlb: #1e3a8a;
+      --gold: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans Sinhala", "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .num-font {
+      font-family: "Inter", "Noto Sans Sinhala", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #0b1220;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    .scanner-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .scan-box {
+      position: absolute;
+      inset: 14%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-radius: 1rem;
+      pointer-events: none;
+    }
+    .scan-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-color: #34d399;
+      border-style: solid;
+      border-width: 0;
+    }
+    .scan-corner.tl { top: -2px; left: -2px; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 0.75rem; }
+    .scan-corner.tr { top: -2px; right: -2px; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 0.75rem; }
+    .scan-corner.bl { bottom: -2px; left: -2px; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 0.75rem; }
+    .scan-corner.br { bottom: -2px; right: -2px; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 0.75rem; }
+    .scan-line {
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+      animation: scanMove 2.1s ease-in-out infinite;
+    }
+    @keyframes scanMove {
+      0%, 100% { top: 10%; opacity: 0.65; }
+      50% { top: 88%; opacity: 1; }
+    }
+    .ball {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.5rem;
+      height: 2.5rem;
+      padding: 0 0.55rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      line-height: 1;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+    }
+    .ball.match {
+      background: #059669;
+      border-color: #047857;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.28);
+    }
+    .ball.win {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e3a8a;
+    }
+    .ball.win-dlb {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+    }
+    .tab-btn {
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    @media (max-width: 420px) {
+      .ball { min-width: 2.2rem; height: 2.2rem; font-size: 0.875rem; }
+    }
+  </style>
+</head>
+<body class="py-5 px-3 sm:px-5">
+  <div class="max-w-xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-br from-emerald-900 via-teal-900 to-blue-950 text-white rounded-2xl p-5 shadow-md">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-semibold bg-white/15 px-2.5 py-1 rounded-full mb-2">
+            <span>NLB</span>
+            <span class="opacity-60">•</span>
+            <span>DLB</span>
+            <span class="opacity-60">•</span>
+            <span>ශ්‍රී ලංකා</span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">ලොතරැයි QR පරීක්ෂකය</h1>
+          <p class="text-sm text-emerald-100/90 mt-1">ටිකට්පතේ QR කේතය ස්කෑන් කර දිනුම ක්ෂණිකව දැනගන්න.</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 7h3v3H7V7zm7 0h3v3h-3V7zM7 14h3v3H7v-3zm7 0h1m2 0h0m-3 3h3" />
+          </svg>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tabs -->
+    <nav class="grid grid-cols-3 gap-1 p-1 bg-slate-200/80 rounded-xl" role="tablist" aria-label="පරීක්ෂා කිරීමේ ක්‍රම">
+      <button id="tab-scan" type="button" role="tab" aria-selected="true"
+        class="tab-btn active py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-700 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a3 3 0 013-3h2M16 3h2a3 3 0 013 3v2M21 16v2a3 3 0 01-3 3h-2M8 21H6a3 3 0 01-3-3v-2M4 12h16" />
+        </svg>
+        <span>QR ස්කෑන්</span>
+      </button>
+      <button id="tab-manual" type="button" role="tab" aria-selected="false"
+        class="tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        <span>අතින් පරීක්ෂා</span>
+      </button>
+      <button id="tab-db" type="button" role="tab" aria-selected="false"
+        class="tab-btn py-2.5 px-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 flex items-center justify-center gap-1.5">
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7c0-1.657 3.582-3 8-3s8 1.343 8 3-3.582 3-8 3-8-1.343-8-3zM4 7v10c0 1.657 3.582 3 8 3s8-1.343 8-3V7M4 12c0 1.657 3.582 3 8 3s8-1.343 8-3" />
+        </svg>
+        <span>දත්ත ගබඩාව</span>
+      </button>
+    </nav>
+
+    <!-- Notification Banner -->
+    <div id="status-banner" class="hidden rounded-xl px-4 py-3 text-sm font-medium border" role="alert"></div>
+
+    <!-- SCAN PANEL -->
+    <section id="panel-scan" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="scanner-frame" id="scanner-frame">
+          <video id="qr-video" playsinline muted class="hidden"></video>
+          <div id="camera-placeholder" class="absolute inset-0 flex flex-col items-center justify-center text-center px-6 text-slate-200">
+            <svg class="w-12 h-12 text-emerald-300/90 mb-2.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <circle cx="12" cy="13" r="3" />
+            </svg>
+            <p class="text-sm font-semibold">කැමරාවෙන් QR කේතය ස්කෑන් කිරීමට සූදානම්</p>
+            <p class="text-xs text-slate-400 mt-1">පහත බොත්තම ඔබා කැමරාව ආරම්භ කරන්න හෝ ඡායාරූපයක් තෝරන්න.</p>
+          </div>
+          <div id="scan-overlay" class="scan-box hidden">
+            <span class="scan-corner tl"></span>
+            <span class="scan-corner tr"></span>
+            <span class="scan-corner bl"></span>
+            <span class="scan-corner br"></span>
+            <span class="scan-line"></span>
+          </div>
+        </div>
+
+        <canvas id="qr-canvas" class="hidden"></canvas>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button id="btn-start-cam" type="button"
+            class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span>කැමරාව ආරම්භ කරන්න</span>
+          </button>
+
+          <button id="btn-stop-cam" type="button"
+            class="hidden w-full py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>කැමරාව නවත්වන්න</span>
+          </button>
+
+          <label for="input-qr-file"
+            class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-sm font-bold flex items-center justify-center gap-2 cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>ඡායාරූපයකින් ස්කෑන් කරන්න</span>
+            <input id="input-qr-file" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Paste QR Text -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-qr-raw" class="text-sm font-bold text-slate-800">QR පෙළ අලවා පරීක්ෂා කරන්න</label>
+          <span class="text-xs text-slate-500">කැමරාව නැති විට</span>
+        </div>
+        <textarea id="input-qr-raw" rows="2"
+          placeholder="උදා: LAGNA WASANAWA 5082 2026/12/09 5082411764675105 16 40 50 60 Scorpio www.dlb.lk"
+          class="num-font w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 resize-none"></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-check-raw" type="button"
+            class="flex-1 min-w-[140px] py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold transition">
+            QR පෙළ පරීක්ෂා කරන්න
+          </button>
+          <button id="btn-clear-raw" type="button"
+            class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold transition">
+            මකන්න
+          </button>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100">
+          <p class="text-xs font-semibold text-slate-500 mb-2">ඉක්මන් පරීක්ෂණ උදාහරණ:</p>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-sample-dlb" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition">
+              ලග්න වාසනාව 5082 (DLB)
+            </button>
+            <button id="btn-sample-nlb" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200 transition">
+              මහජන සම්පත 6401 (NLB)
+            </button>
+            <button id="btn-sample-win" type="button"
+              class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition">
+              දිනුම් උදාහරණය (ගොවිසෙත)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MANUAL PANEL -->
+    <section id="panel-manual" class="hidden bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="manual-board" class="block text-xs font-bold text-slate-700 mb-1.5">ලොතරැයි මණ්ඩලය</label>
+          <select id="manual-board" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="DLB">DLB — සංවර්ධන ලොතරැයි මණ්ඩලය</option>
+            <option value="NLB">NLB — ජාතික ලොතරැයි මණ්ඩලය</option>
+          </select>
+        </div>
+        <div>
+          <label for="manual-game" class="block text-xs font-bold text-slate-700 mb-1.5">ලොතරැයිය</label>
+          <select id="manual-game" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+        </div>
+      </div>
+
+      <div>
+        <label for="manual-draw" class="block text-xs font-bold text-slate-700 mb-1.5">දිනුම් වාරය සහ දිනය</label>
+        <select id="manual-draw" class="num-font w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+      </div>
+
+      <div id="manual-symbol-wrap">
+        <label id="manual-symbol-label" for="manual-symbol" class="block text-xs font-bold text-slate-700 mb-1.5">ලග්නය / අක්ෂරය</label>
+        <div id="manual-symbol-container"></div>
+      </div>
+
+      <div>
+        <label id="manual-numbers-label" for="manual-numbers" class="block text-xs font-bold text-slate-700 mb-1.5">ටිකට්පතේ අංක</label>
+        <input id="manual-numbers" type="text"
+          placeholder="උදා: 16 40 50 60"
+          class="num-font w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        <p id="manual-numbers-hint" class="text-xs text-slate-500 mt-1">අංක හිස්තැනකින් (Space) වෙන් කර ඇතුළත් කරන්න.</p>
+      </div>
+
+      <button id="btn-check-manual" type="button"
+        class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+        දිනුම පරීක්ෂා කරන්න
+      </button>
+    </section>
+
+    <!-- RESULT CARD -->
+    <section id="result-area" class="hidden" aria-live="polite"></section>
+
+    <!-- DATABASE PANEL -->
+    <section id="panel-db" class="hidden space-y-4">
+      <!-- Stats & Actions -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">සුරැකි ප්‍රතිඵල දත්ත ගබඩාව</h2>
+            <p id="db-stats-text" class="text-xs text-slate-500 mt-0.5 num-font">වාර්තා පූරණය වෙමින්...</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-export-db" type="button"
+              class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+              JSON බාගන්න
+            </button>
+            <label for="input-import-db"
+              class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 cursor-pointer transition">
+              JSON ආයාත
+              <input id="input-import-db" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <div>
+            <label for="db-filter-board" class="block text-[11px] font-bold text-slate-600 mb-1">මණ්ඩලය</label>
+            <select id="db-filter-board" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <option value="ALL">සියල්ල (NLB &amp; DLB)</option>
+              <option value="DLB">DLB — සංවර්ධන ලොතරැයි මණ්ඩලය</option>
+              <option value="NLB">NLB — ජාතික ලොතරැයි මණ්ඩලය</option>
+            </select>
+          </div>
+          <div>
+            <label for="db-filter-game" class="block text-[11px] font-bold text-slate-600 mb-1">ලොතරැයිය</label>
+            <select id="db-filter-game" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+          </div>
+          <div>
+            <label for="db-filter-from" class="block text-[11px] font-bold text-slate-600 mb-1">දිනයේ සිට</label>
+            <input id="db-filter-from" type="date" class="num-font w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+          <div>
+            <label for="db-filter-to" class="block text-[11px] font-bold text-slate-600 mb-1">දිනය දක්වා</label>
+            <input id="db-filter-to" type="date" class="num-font w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 pt-1">
+          <button type="button" data-range="7" class="btn-db-range text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-200 transition">දින 7</button>
+          <button type="button" data-range="30" class="btn-db-range text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 border border-slate-200 transition">දින 30</button>
+          <button type="button" data-range="60" class="btn-db-range text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition">මාස 2 (දින 60)</button>
+          <button type="button" data-range="all" class="btn-db-range text-[11px] font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">සියල්ල</button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="db-filter-search" type="text" placeholder="දිනුම් වාර අංකය සොයන්න (උදා: 6401, 5082)..."
+            class="num-font flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <button id="btn-db-reset" type="button"
+            class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            මකන්න
+          </button>
+        </div>
+      </div>
+
+      <!-- Add New Result Collapsible -->
+      <details class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <summary class="text-sm font-bold text-emerald-900 cursor-pointer select-none flex items-center justify-between">
+          <span>+ නව දිනුම් ප්‍රතිඵලයක් දත්ත ගබඩාවට එක් කරන්න</span>
+          <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full">ස්ථිරව සුරැකේ</span>
+        </summary>
+        <form id="db-add-form" class="mt-3 pt-3 border-t border-slate-100 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="add-game" class="block text-[11px] font-bold text-slate-600 mb-1">ලොතරැයිය</label>
+              <select id="add-game" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600"></select>
+            </div>
+            <div>
+              <label for="add-draw-no" class="block text-[11px] font-bold text-slate-600 mb-1">දිනුම් වාර අංකය</label>
+              <input id="add-draw-no" type="text" required placeholder="උදා: 6405"
+                class="num-font w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label for="add-date" class="block text-[11px] font-bold text-slate-600 mb-1">දිනය</label>
+              <input id="add-date" type="date" required
+                class="num-font w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div id="add-symbol-wrap">
+              <label id="add-symbol-label" for="add-symbol" class="block text-[11px] font-bold text-slate-600 mb-1">අක්ෂරය / ලග්නය</label>
+              <div id="add-symbol-container"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label id="add-numbers-label" for="add-numbers" class="block text-[11px] font-bold text-slate-600 mb-1">ජයග්‍රාහී අංක</label>
+              <input id="add-numbers" type="text" required placeholder="උදා: 12 30 64 73"
+                class="num-font w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+            <div>
+              <label for="add-jackpot" class="block text-[11px] font-bold text-slate-600 mb-1">සුපිරි දිනුම (රු. — විකල්පයි)</label>
+              <input id="add-jackpot" type="number" step="0.01" placeholder="උදා: 20000000"
+                class="num-font w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold transition">
+            දත්ත ගබඩාවට සුරකින්න
+          </button>
+        </form>
+      </details>
+
+      <!-- Filtered Results Table/List -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold text-slate-700" id="db-result-count">ප්‍රතිඵල</h3>
+          <span class="text-[11px] text-slate-400">නවතම සිට පැරණි දක්වා</span>
+        </div>
+        <div id="saved-draws-list" class="max-h-[420px] overflow-y-auto space-y-2 pr-0.5 text-xs sm:text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Footer Disclaimer -->
+    <footer class="text-center text-xs text-slate-500 px-2 pb-4 leading-relaxed">
+      <p>මෙම යෙදුම 2026 දෙසැම්බර් මාසයේ සුරැකි නිල දිනුම් දත්ත මත පදනම්ව ක්‍රියා කරයි. දිනුමක් ලබා ගැනීමට පෙර සෑම විටම නිල
+        <a href="https://www.nlb.lk/results" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-blue-800">nlb.lk</a> හෝ
+        <a href="https://www.dlb.lk/result/si" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-emerald-800">dlb.lk</a>
+        වෙබ් අඩවියෙන් තහවුරු කරගන්න.</p>
+    </footer>
+  </div>
+
+  <script>
+    const ZODIAC_SI = {
+      aries: "මේෂ (Aries)",
+      taurus: "වෘෂභ (Taurus)",
+      gemini: "මිථුන (Gemini)",
+      cancer: "කටක (Cancer)",
+      leo: "සිංහ (Leo)",
+      virgo: "කන්‍යා (Virgo)",
+      libra: "තුලා (Libra)",
+      scorpio: "වෘශ්චික (Scorpio)",
+      sagittarius: "ධනු (Sagittarius)",
+      capricorn: "මකර (Capricorn)",
+      aquarius: "කුම්භ (Aquarius)",
+      pisces: "මීන (Pisces)"
+    };
+
+    const GAMES = {
+      // DLB
+      lagna_wasana: {
+        board: "DLB",
+        nameSi: "ලග්න වාසනාව",
+        type: "zodiac_pool",
+        count: 4,
+        aliases: ["lagna wasanawa", "lagna wasana", "lagnawasanawa", "lagnawasana"]
+      },
+      ada_kotipathi: {
+        board: "DLB",
+        nameSi: "අද කෝටිපති",
+        type: "letter_pool",
+        count: 4,
+        aliases: ["ada kotipathi", "adakotipathi"]
+      },
+      super_ball: {
+        board: "DLB",
+        nameSi: "සුපර් බෝල්",
+        type: "letter_pool",
+        count: 4,
+        aliases: ["super ball", "superball"]
+      },
+      shanida: {
+        board: "DLB",
+        nameSi: "ශනිදා",
+        type: "letter_pool",
+        count: 4,
+        aliases: ["shanida", "shanida wasana", "shanidawasana"]
+      },
+      sasiri: {
+        board: "DLB",
+        nameSi: "සසිරි",
+        type: "none_pool",
+        count: 3,
+        aliases: ["sasiri"]
+      },
+      // NLB
+      mahajana_sampatha: {
+        board: "NLB",
+        nameSi: "මහජන සම්පත",
+        type: "letter_digits",
+        count: 6,
+        aliases: ["mahajana sampatha", "mahajanasampatha"]
+      },
+      govisetha: {
+        board: "NLB",
+        nameSi: "ගොවිසෙත",
+        type: "letter_pool",
+        count: 4,
+        aliases: ["govisetha", "govi setha"]
+      },
+      handahana: {
+        board: "NLB",
+        nameSi: "හඳහන",
+        type: "zodiac_pool",
+        count: 4,
+        aliases: ["handahana"]
+      },
+      dhana_nidhanaya: {
+        board: "NLB",
+        nameSi: "ධන නිධානය",
+        type: "letter_pool",
+        count: 4,
+        aliases: ["dhana nidhanaya", "dhananidhanaya"]
+      }
+    };
+
+    // Verified December 2026 draw database (50 records from NLB & DLB)
+    const DEFAULT_DRAWS = [
+      // DLB - Lagna Wasana (7 draws)
+      { gameId: "lagna_wasana", drawNo: "5082", date: "2026-12-09", symbol: "capricorn", numbers: [12, 19, 32, 62], jackpot: 3000000 },
+      { gameId: "lagna_wasana", drawNo: "5085", date: "2026-12-12", symbol: "taurus", numbers: [5, 15, 32, 38], jackpot: 3000000 },
+      { gameId: "lagna_wasana", drawNo: "5086", date: "2026-12-13", symbol: "scorpio", numbers: [11, 15, 58, 61], jackpot: 3283634.40 },
+      { gameId: "lagna_wasana", drawNo: "5087", date: "2026-12-14", symbol: "libra", numbers: [13, 20, 41, 60], jackpot: 3622847.60 },
+      { gameId: "lagna_wasana", drawNo: "5088", date: "2026-12-15", symbol: "aries", numbers: [15, 25, 40, 42], jackpot: 3000000 },
+      { gameId: "lagna_wasana", drawNo: "5089", date: "2026-12-16", symbol: "libra", numbers: [32, 40, 52, 62], jackpot: 3343620 },
+      { gameId: "lagna_wasana", drawNo: "5090", date: "2026-12-17", symbol: "libra", numbers: [21, 25, 43, 46], jackpot: 3688455.20 },
+
+      // DLB - Ada Kotipathi (3 draws)
+      { gameId: "ada_kotipathi", drawNo: "3202", date: "2026-12-15", symbol: "I", numbers: [8, 19, 38, 76], jackpot: 52152012 },
+      { gameId: "ada_kotipathi", drawNo: "3203", date: "2026-12-16", symbol: "C", numbers: [6, 49, 50, 73], jackpot: 52536630.40 },
+      { gameId: "ada_kotipathi", drawNo: "3204", date: "2026-12-17", symbol: "S", numbers: [11, 19, 31, 57], jackpot: 52923420.80 },
+
+      // DLB - Super Ball (4 draws)
+      { gameId: "super_ball", drawNo: "3375", date: "2026-12-14", symbol: "K", numbers: [3, 14, 20, 64], jackpot: 102856984.80 },
+      { gameId: "super_ball", drawNo: "3376", date: "2026-12-15", symbol: "R", numbers: [26, 51, 76, 78], jackpot: 103162522.40 },
+      { gameId: "super_ball", drawNo: "3377", date: "2026-12-16", symbol: "L", numbers: [4, 25, 78, 79], jackpot: 103471688 },
+      { gameId: "super_ball", drawNo: "3378", date: "2026-12-17", symbol: "A", numbers: [6, 16, 68, 76], jackpot: 103782195.20 },
+
+      // DLB - Shanida (14 consecutive days)
+      { gameId: "shanida", drawNo: "5526", date: "2026-12-04", symbol: "L", numbers: [9, 31, 42, 77], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5527", date: "2026-12-05", symbol: "X", numbers: [48, 52, 56, 64], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5528", date: "2026-12-06", symbol: "B", numbers: [11, 13, 22, 76], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5529", date: "2026-12-07", symbol: "Q", numbers: [21, 44, 45, 76], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5530", date: "2026-12-08", symbol: "F", numbers: [29, 40, 55, 61], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5531", date: "2026-12-09", symbol: "H", numbers: [56, 61, 65, 78], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5532", date: "2026-12-10", symbol: "X", numbers: [7, 26, 35, 75], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5533", date: "2026-12-11", symbol: "M", numbers: [13, 20, 41, 68], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5534", date: "2026-12-12", symbol: "T", numbers: [14, 26, 61, 66], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5535", date: "2026-12-13", symbol: "C", numbers: [3, 12, 59, 76], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5536", date: "2026-12-14", symbol: "X", numbers: [21, 29, 69, 80], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5537", date: "2026-12-15", symbol: "H", numbers: [13, 23, 25, 75], jackpot: 50000000 },
+      { gameId: "shanida", drawNo: "5538", date: "2026-12-16", symbol: "V", numbers: [26, 33, 46, 61], jackpot: 66229346.40 },
+      { gameId: "shanida", drawNo: "5539", date: "2026-12-17", symbol: "W", numbers: [18, 31, 41, 69], jackpot: 66396826.80 },
+
+      // DLB - Sasiri (1 draw)
+      { gameId: "sasiri", drawNo: "1208", date: "2026-12-17", symbol: "", numbers: [22, 28, 30], jackpot: 200000 },
+
+      // NLB - Mahajana Sampatha (9 consecutive days)
+      { gameId: "mahajana_sampatha", drawNo: "6396", date: "2026-12-09", symbol: "J", digits: "612762", jackpot: 21339152 },
+      { gameId: "mahajana_sampatha", drawNo: "6397", date: "2026-12-10", symbol: "C", digits: "604314", jackpot: 21593664 },
+      { gameId: "mahajana_sampatha", drawNo: "6398", date: "2026-12-11", symbol: "Z", digits: "200650", jackpot: 21952208 },
+      { gameId: "mahajana_sampatha", drawNo: "6399", date: "2026-12-12", symbol: "J", digits: "472372", jackpot: 20000000 },
+      { gameId: "mahajana_sampatha", drawNo: "6400", date: "2026-12-13", symbol: "E", digits: "374874", jackpot: 20348872 },
+      { gameId: "mahajana_sampatha", drawNo: "6401", date: "2026-12-14", symbol: "V", digits: "985785", jackpot: 20000000 },
+      { gameId: "mahajana_sampatha", drawNo: "6402", date: "2026-12-15", symbol: "K", digits: "546527", jackpot: 20681704 },
+      { gameId: "mahajana_sampatha", drawNo: "6403", date: "2026-12-16", symbol: "Y", digits: "543019", jackpot: 21086128 },
+      { gameId: "mahajana_sampatha", drawNo: "6404", date: "2026-12-17", symbol: "T", digits: "649096", jackpot: 20000000 },
+
+      // NLB - Govisetha (7 draws)
+      { gameId: "govisetha", drawNo: "4639", date: "2026-12-10", symbol: "L", numbers: [1, 27, 53, 69], jackpot: 65897438 },
+      { gameId: "govisetha", drawNo: "4640", date: "2026-12-11", symbol: "T", numbers: [7, 8, 9, 67], jackpot: 66142930.80 },
+      { gameId: "govisetha", drawNo: "4642", date: "2026-12-13", symbol: "I", numbers: [11, 37, 46, 48], jackpot: 66472445.20 },
+      { gameId: "govisetha", drawNo: "4643", date: "2026-12-14", symbol: "A", numbers: [7, 37, 55, 76], jackpot: 66585326.40 },
+      { gameId: "govisetha", drawNo: "4644", date: "2026-12-15", symbol: "D", numbers: [22, 39, 51, 60], jackpot: 66871736.80 },
+      { gameId: "govisetha", drawNo: "4645", date: "2026-12-16", symbol: "U", numbers: [5, 20, 28, 48], jackpot: 66871736.80 },
+      { gameId: "govisetha", drawNo: "4646", date: "2026-12-17", symbol: "S", numbers: [12, 30, 64, 73], jackpot: 67283540.80 },
+
+      // NLB - Handahana (4 draws)
+      { gameId: "handahana", drawNo: "1708", date: "2026-12-12", symbol: "libra", numbers: [32, 36, 42, 60], jackpot: 3294807.60 },
+      { gameId: "handahana", drawNo: "1709", date: "2026-12-13", symbol: "pisces", numbers: [11, 27, 36, 54], jackpot: 3299667.20 },
+      { gameId: "handahana", drawNo: "1712", date: "2026-12-16", symbol: "aries", numbers: [2, 7, 11, 30], jackpot: 3000000 },
+      { gameId: "handahana", drawNo: "1713", date: "2026-12-17", symbol: "leo", numbers: [40, 44, 56, 59], jackpot: 3021074.80 },
+
+      // NLB - Dhana Nidhanaya (1 draw)
+      { gameId: "dhana_nidhanaya", drawNo: "2434", date: "2026-12-17", symbol: "S", numbers: [28, 46, 55, 68], jackpot: null }
+    ];
+
+    const DB_STORAGE_KEY = "sl_lottery_db_v1";
+    let customDraws = [];
+    let DRAWS = [];
+
+    function loadDatabase() {
+      try {
+        const raw = localStorage.getItem(DB_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        customDraws = Array.isArray(parsed) ? parsed.filter(d => d && d.gameId && GAMES[d.gameId] && d.drawNo) : [];
+      } catch (e) {
+        customDraws = [];
+      }
+      mergeDatabase();
+    }
+
+    function saveCustomDatabase() {
+      try {
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(customDraws));
+      } catch (e) {
+        // Ignore storage quota / privacy mode errors
+      }
+    }
+
+    function mergeDatabase() {
+      const map = new Map();
+      DEFAULT_DRAWS.forEach(d => {
+        map.set(`${d.gameId}__${String(d.drawNo).replace(/^0+/, "")}`, { ...d, isCustom: false });
+      });
+      customDraws.forEach(d => {
+        map.set(`${d.gameId}__${String(d.drawNo).replace(/^0+/, "")}`, { ...d, isCustom: true });
+      });
+      DRAWS = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date) || Number(b.drawNo) - Number(a.drawNo));
+    }
+
+    const SAMPLE_DLB = "LAGNA WASANAWA 5082 2026/12/09 5082411764675105 16 40 50 60 Scorpio  www.dlb.lk";
+    const SAMPLE_NLB = "Mahajana Sampatha 6401 14.12.2026 080064011047673 N 123776 http://r.nlb.lk/080064011047673N123776";
+    const SAMPLE_WIN = "Govisetha 4646 17.12.2026 090046461122334 S 12 30 09 77 http://r.nlb.lk/090046461122334S12300977";
+
+    // State
+    let videoStream = null;
+    let rafId = null;
+    let lastDecodedTicket = null;
+
+    // Helpers
+    function formatRs(val) {
+      if (val == null || Number.isNaN(Number(val))) return null;
+      return "රු. " + Number(val).toLocaleString("en-LK", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function normalizeDate(str) {
+      const m = String(str).match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+      if (m) return `${m[1]}-${pad2(m[2])}-${pad2(m[3])}`;
+      const m2 = String(str).match(/(\d{1,2})[./-](\d{1,2})[./-](\d{4})/);
+      if (m2) return `${m2[3]}-${pad2(m2[2])}-${pad2(m2[1])}`;
+      return str || "";
+    }
+
+    function showBanner(msg, tone = "info") {
+      const el = document.getElementById("status-banner");
+      const tones = {
+        info: "bg-blue-50 text-blue-900 border-blue-200",
+        success: "bg-emerald-50 text-emerald-900 border-emerald-200",
+        error: "bg-rose-50 text-rose-900 border-rose-200",
+        warn: "bg-amber-50 text-amber-900 border-amber-200"
+      };
+      el.className = "rounded-xl px-4 py-3 text-sm font-medium border " + (tones[tone] || tones.info);
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    function hideBanner() {
+      document.getElementById("status-banner").classList.add("hidden");
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function detectGameId(raw) {
+      const low = raw.toLowerCase().replace(/\s+/g, " ");
+      for (const [id, info] of Object.entries(GAMES)) {
+        for (const alias of info.aliases) {
+          if (low.includes(alias)) return id;
+        }
+      }
+      return null;
+    }
+
+    function findDraw(gameId, drawNo) {
+      const cleaned = String(drawNo).replace(/^0+/, "");
+      return DRAWS.find(d => d.gameId === gameId && d.drawNo.replace(/^0+/, "") === cleaned) || null;
+    }
+
+    // Parse Sri Lankan NLB / DLB QR strings
+    function parseLotteryQR(rawText) {
+      const clean = String(rawText || "").replace(/\s+/g, " ").trim();
+      if (!clean) return null;
+
+      const gameId = detectGameId(clean);
+      const isNLB = /nlb\.lk/i.test(clean);
+      const isDLB = /dlb\.lk/i.test(clean);
+
+      if (!gameId) {
+        return { error: "මෙම QR කේතය හඳුනාගත නොහැකි විය. කරුණාකර NLB හෝ DLB ලොතරැයි QR කේතයක් ස්කෑන් කරන්න.", raw: clean };
+      }
+
+      const game = GAMES[gameId];
+      // Extract draw number (first 3-5 digit token after name before date)
+      let drawNo = "";
+      let dateStr = "";
+      let serial = "";
+      let symbol = "";
+      let numbers = [];
+      let digits = "";
+
+      const dateMatch = clean.match(/\b(\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{4})\b/);
+      if (dateMatch) {
+        dateStr = normalizeDate(dateMatch[1]);
+        const beforeDate = clean.slice(0, dateMatch.index).trim();
+        const afterDate = clean.slice(dateMatch.index + dateMatch[0].length).replace(/https?:\/\/\S+/gi, "").replace(/www\.\S+/gi, "").trim();
+
+        const dm = beforeDate.match(/(\d{2,6})\s*$/);
+        if (dm) drawNo = dm[1];
+
+        const tokens = afterDate.split(/\s+/).filter(Boolean);
+        // First long digit token (10+ digits) is typically ticket serial
+        let startIdx = 0;
+        if (tokens[0] && /^\d{10,22}$/.test(tokens[0])) {
+          serial = tokens[0];
+          startIdx = 1;
+        }
+        const payload = tokens.slice(startIdx);
+
+        if (game.type === "letter_digits") {
+          for (const t of payload) {
+            if (!symbol && /^[A-Za-z]$/.test(t)) symbol = t.toUpperCase();
+            else if (!digits && /^\d{6}$/.test(t)) digits = t;
+          }
+          if (!digits) {
+            const joined = payload.filter(t => /^\d+$/.test(t)).join("");
+            if (joined.length === 6) digits = joined;
+          }
+        } else if (game.type === "zodiac_pool") {
+          for (const t of payload) {
+            const lowT = t.toLowerCase();
+            if (ZODIAC_SI[lowT]) symbol = lowT;
+            else if (/^\d{1,2}$/.test(t)) numbers.push(parseInt(t, 10));
+          }
+        } else if (game.type === "letter_pool") {
+          for (const t of payload) {
+            if (!symbol && /^[A-Za-z]$/.test(t)) symbol = t.toUpperCase();
+            else if (/^\d{1,2}$/.test(t)) numbers.push(parseInt(t, 10));
+          }
+        } else if (game.type === "none_pool") {
+          for (const t of payload) {
+            if (/^\d{1,2}$/.test(t)) numbers.push(parseInt(t, 10));
+          }
+        }
+      } else {
+        return { error: "QR කේතයේ දිනය හෝ දිනුම් වාරය සොයාගත නොහැකි විය.", raw: clean };
+      }
+
+      return {
+        board: isNLB ? "NLB" : (isDLB ? "DLB" : game.board),
+        gameId,
+        drawNo,
+        date: dateStr,
+        serial,
+        symbol,
+        numbers: numbers.slice(0, game.count),
+        digits,
+        raw: clean
+      };
+    }
+
+    // Evaluate prize based on official board rules
+    function evaluateTicket(ticket, draw) {
+      const game = GAMES[ticket.gameId];
+
+      if (game.type === "letter_digits") {
+        // Mahajana Sampatha (NLB)
+        const tDig = String(ticket.digits || "").padStart(6, "0");
+        const wDig = String(draw.digits || "").padStart(6, "0");
+        const letterMatch = ticket.symbol.toUpperCase() === draw.symbol.toUpperCase();
+
+        let frontCount = 0;
+        for (let i = 0; i < 6; i++) {
+          if (tDig[i] === wDig[i]) frontCount++;
+          else break;
+        }
+        let backCount = 0;
+        for (let i = 5; i >= 0; i--) {
+          if (tDig[i] === wDig[i]) backCount++;
+          else break;
+        }
+
+        const matchedIdx = new Set();
+        for (let i = 0; i < frontCount; i++) matchedIdx.add(i);
+        for (let i = 0; i < backCount; i++) matchedIdx.add(5 - i);
+
+        let prize = 0;
+        let label = "දිනුමක් නැත";
+        let isJackpot = false;
+
+        if (letterMatch && tDig === wDig) {
+          prize = draw.jackpot || 20000000;
+          label = "සුපිරි දිනුම (අක්ෂරය සහ අංක 6 ම)";
+          isJackpot = true;
+        } else if (tDig === wDig) {
+          prize = 2500000;
+          label = "1 වන දිනුම (අංක 6 ම නිවැරදියි)";
+        } else if (backCount === 5) {
+          prize = 100000;
+          label = "2 වන දිනුම (අවසාන අංක 5)";
+        } else if (frontCount === 5) {
+          prize = 100000;
+          label = "7 වන දිනුම (මුල් අංක 5)";
+        } else if (backCount === 4) {
+          prize = 15000;
+          label = "3 වන දිනුම (අවසාන අංක 4)";
+        } else if (backCount === 3) {
+          prize = 2000;
+          label = "4 වන දිනුම (අවසාන අංක 3)";
+        } else if (frontCount === 4) {
+          prize = 2000;
+          label = "8 වන දිනුම (මුල් අංක 4)";
+        } else if (backCount === 2) {
+          prize = 200;
+          label = "5 වන දිනුම (අවසාන අංක 2)";
+        } else if (frontCount === 3) {
+          prize = 200;
+          label = "9 වන දිනුම (මුල් අංක 3)";
+        } else if (frontCount === 2) {
+          prize = 80;
+          label = "10 වන දිනුම (මුල් අංක 2)";
+        } else if (backCount === 1) {
+          prize = 40;
+          label = "6 වන දිනුම (අවසාන අංකය)";
+        } else if (frontCount === 1) {
+          prize = 40;
+          label = "11 වන දිනුම (මුල් අංකය)";
+        } else if (letterMatch) {
+          prize = 40;
+          label = "12 වන දිනුම (අක්ෂරය පමණක්)";
+        }
+
+        return { won: prize > 0, prize, label, isJackpot, symbolMatch: letterMatch, matchedIdx, matchCount: matchedIdx.size };
+      }
+
+      // Pool-based games (numbers matched in any order)
+      const winSet = new Set(draw.numbers);
+      const matchedNums = ticket.numbers.filter(n => winSet.has(n));
+      const uniqueMatches = new Set(matchedNums);
+      const m = uniqueMatches.size;
+      const symbolMatch = game.type === "none_pool"
+        ? false
+        : (String(ticket.symbol || "").toLowerCase() === String(draw.symbol || "").toLowerCase());
+
+      let prize = 0;
+      let label = "දිනුමක් නැත";
+      let isJackpot = false;
+      let unverifiedPrize = false;
+
+      if (ticket.gameId === "lagna_wasana") {
+        if (symbolMatch && m === 4) { prize = draw.jackpot || 3000000; label = "සුපිරි දිනුම (ලග්නය සහ අංක 4 ම)"; isJackpot = true; }
+        else if (m === 4) { prize = 1000000; label = "අංක 4 ම ගැලපීම"; }
+        else if (symbolMatch && m === 3) { prize = 20000; label = "ලග්නය සහ අංක 3"; }
+        else if (m === 3) { prize = 2000; label = "අංක 3 ගැලපීම"; }
+        else if (symbolMatch && m === 2) { prize = 400; label = "ලග්නය සහ අංක 2"; }
+        else if (m === 2) { prize = 200; label = "අංක 2 ගැලපීම"; }
+        else if (symbolMatch && m === 1) { prize = 120; label = "ලග්නය සහ අංක 1"; }
+        else if (m === 1) { prize = 40; label = "අංක 1 ගැලපීම"; }
+        else if (symbolMatch) { prize = 40; label = "ලග්නය පමණක් ගැලපීම"; }
+      } else if (ticket.gameId === "govisetha") {
+        if (symbolMatch && m === 4) { prize = draw.jackpot || 60000000; label = "සුපිරි දිනුම (අක්ෂරය සහ අංක 4 ම)"; isJackpot = true; }
+        else if (m === 4) { prize = 2000000; label = "1 වන දිනුම (අංක 4 ම)"; }
+        else if (symbolMatch && m === 3) { prize = 250000; label = "2 වන දිනුම (අක්ෂරය සහ අංක 3)"; }
+        else if (m === 3) { prize = 5000; label = "3 වන දිනුම (අංක 3)"; }
+        else if (symbolMatch && m === 2) { prize = 2000; label = "4 වන දිනුම (අක්ෂරය සහ අංක 2)"; }
+        else if (m === 2) { prize = 200; label = "5 වන දිනුම (අංක 2)"; }
+        else if (symbolMatch && m === 1) { prize = 200; label = "6 වන දිනුම (අක්ෂරය සහ අංක 1)"; }
+        else if (m === 1) { prize = 40; label = "7 වන දිනුම (අංක 1)"; }
+        else if (symbolMatch) { prize = 40; label = "8 වන දිනුම (අක්ෂරය පමණක්)"; }
+      } else if (ticket.gameId === "handahana") {
+        if (symbolMatch && m === 4) { prize = draw.jackpot || 3000000; label = "සුපිරි දිනුම (ලග්නය සහ අංක 4 ම)"; isJackpot = true; }
+        else if (m === 4) { prize = 1000000; label = "1 වන දිනුම (අංක 4 ම)"; }
+        else if (symbolMatch && m === 3) { prize = 25000; label = "2 වන දිනුම (ලග්නය සහ අංක 3)"; }
+        else if (m === 3) { prize = 2000; label = "3 වන දිනුම (අංක 3)"; }
+        else if (symbolMatch && m === 2) { prize = 500; label = "4 වන දිනුම (ලග්නය සහ අංක 2)"; }
+        else if (m === 2) { prize = 200; label = "5 වන දිනුම (අංක 2)"; }
+        else if (symbolMatch && m === 1) { prize = 120; label = "6 වන දිනුම (ලග්නය සහ අංක 1)"; }
+        else if (m === 1) { prize = 40; label = "7 වන දිනුම (අංක 1)"; }
+        else if (symbolMatch) { prize = 40; label = "8 වන දිනුම (ලග්නය පමණක්)"; }
+      } else if (["ada_kotipathi", "super_ball", "shanida"].includes(ticket.gameId)) {
+        if (symbolMatch && m === 4) { prize = draw.jackpot || 50000000; label = "සුපිරි දිනුම (අක්ෂරය සහ අංක 4 ම)"; isJackpot = true; }
+        else if (m === 4) { prize = 2000000; label = "අංක 4 ම ගැලපීම"; }
+        else if (symbolMatch && m === 3) { prize = 200000; label = "අක්ෂරය සහ අංක 3"; }
+        else if (m === 3) { prize = 4000; label = "අංක 3 ගැලපීම"; }
+        else if (symbolMatch && m === 2) { prize = 2000; label = "අක්ෂරය සහ අංක 2"; }
+        else if (m === 2) { prize = 200; label = "අංක 2 ගැලපීම"; }
+        else if (symbolMatch && m === 1) { prize = 200; label = "අක්ෂරය සහ අංක 1"; }
+        else if (m === 1) { prize = 40; label = "අංක 1 ගැලපීම"; }
+        else if (symbolMatch) { prize = 40; label = "අක්ෂරය පමණක් ගැලපීම"; }
+      } else if (ticket.gameId === "sasiri") {
+        if (m === 3) { prize = 200000; label = "අංක 3 ම ගැලපීම"; }
+        else if (m === 2) { prize = 400; label = "අංක 2 ගැලපීම"; }
+        else if (m === 1) { prize = 40; label = "අංක 1 ගැලපීම"; }
+      } else {
+        // Dhana Nidhanaya: report matches clearly and defer exact prize to NLB
+        if (m > 0 || symbolMatch) {
+          unverifiedPrize = true;
+          label = `ගැලපීම්: ${symbolMatch ? "අක්ෂරය + " : ""}${m} අංකයක්`;
+        }
+      }
+
+      return { won: prize > 0 || unverifiedPrize, prize, label, isJackpot, unverifiedPrize, symbolMatch, matchedNums: uniqueMatches, matchCount: m };
+    }
+
+    function formatSymbol(game, sym) {
+      if (!sym) return "";
+      if (game.type === "zodiac_pool") return ZODIAC_SI[sym.toLowerCase()] || sym;
+      return String(sym).toUpperCase();
+    }
+
+    function renderResult(ticket, draw) {
+      const area = document.getElementById("result-area");
+      const game = GAMES[ticket.gameId];
+      const boardBadge = ticket.board === "DLB"
+        ? "bg-emerald-100 text-emerald-900 border-emerald-200"
+        : "bg-blue-100 text-blue-900 border-blue-200";
+      const winBallCls = ticket.board === "DLB" ? "ball win-dlb" : "ball win";
+
+      if (!draw) {
+        lastDecodedTicket = ticket;
+        const officialUrl = ticket.board === "DLB" ? "https://www.dlb.lk/result/si" : "https://www.nlb.lk/results";
+        area.innerHTML = `
+          <div class="bg-white rounded-2xl border border-amber-300 shadow-sm overflow-hidden">
+            <div class="bg-amber-50 px-4 py-3.5 border-b border-amber-200 flex items-center justify-between gap-2">
+              <div>
+                <span class="inline-block text-xs font-bold px-2 py-0.5 rounded-full border ${boardBadge} mb-1">${escapeHtml(ticket.board)}</span>
+                <h2 class="text-base font-extrabold text-slate-900">${escapeHtml(game.nameSi)} — වාරය ${escapeHtml(ticket.drawNo || "—")}</h2>
+                <p class="text-xs text-slate-600 num-font">${escapeHtml(ticket.date || "")}${ticket.serial ? " • අනුක්‍රමික අංකය: " + escapeHtml(ticket.serial) : ""}</p>
+              </div>
+            </div>
+            <div class="p-4 space-y-3">
+              <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-3 text-sm text-amber-950">
+                QR කේතය සාර්ථකව කියවන ලදී! නමුත් <strong>වාර අංක ${escapeHtml(ticket.drawNo)}</strong> සුරැකි නියැදි දත්ත ගොනුවේ නොමැත.
+                <a href="${officialUrl}" target="_blank" rel="noopener noreferrer" class="underline font-bold ml-1">${escapeHtml(ticket.board)} නිල ප්‍රතිඵල බලන්න →</a>
+              </div>
+              <div>
+                <p class="text-xs font-bold text-slate-600 mb-1.5">ඔබේ ටිකට්පතේ අංක:</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${game.type !== "none_pool" && ticket.symbol ? `<span class="ball num-font">${escapeHtml(formatSymbol(game, ticket.symbol))}</span>` : ""}
+                  ${game.type === "letter_digits"
+                    ? ticket.digits.split("").map(d => `<span class="ball num-font">${escapeHtml(d)}</span>`).join("")
+                    : ticket.numbers.map(n => `<span class="ball num-font">${pad2(n)}</span>`).join("")}
+                </div>
+              </div>
+              <form id="custom-draw-form" class="pt-3 border-t border-slate-100 space-y-2.5">
+                <p class="text-xs font-bold text-slate-800">එම දිනුම් වාරයේ ජයග්‍රාහී අංක අලවා දිනුම දැන්ම පරීක්ෂා කරන්න:</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  ${game.type !== "none_pool" ? `
+                    <input id="custom-win-sym" type="text" placeholder="${game.type === "zodiac_pool" ? "ලග්නය (උදා: Leo)" : "අක්ෂරය (උදා: S)"}"
+                      class="rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                  ` : ""}
+                  <input id="custom-win-nums" type="text" placeholder="${game.type === "letter_digits" ? "අංක 6 (උදා: 985785)" : `අංක ${game.count} (උදා: 12 19 32 62)`}"
+                    class="${game.type === "none_pool" ? "sm:col-span-3" : "sm:col-span-2"} num-font rounded-lg border border-slate-300 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition">
+                  මෙම අංක සමඟ සසඳා බලන්න
+                </button>
+              </form>
+            </div>
+          </div>
+        `;
+        area.classList.remove("hidden");
+
+        document.getElementById("custom-draw-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const symInput = document.getElementById("custom-win-sym");
+          const numsRaw = document.getElementById("custom-win-nums").value.trim();
+          if (!numsRaw) {
+            showBanner("කරුණාකර ජයග්‍රාහී අංක ඇතුළත් කරන්න.", "error");
+            return;
+          }
+          const customDraw = {
+            gameId: ticket.gameId,
+            drawNo: ticket.drawNo,
+            date: ticket.date,
+            symbol: symInput ? symInput.value.trim() : "",
+            numbers: [],
+            digits: "",
+            jackpot: null
+          };
+          if (game.type === "letter_digits") {
+            const d = numsRaw.replace(/\D/g, "");
+            if (d.length !== 6) {
+              showBanner("මහජන සම්පත සඳහා අංක 6ක් ඇතුළත් කරන්න.", "error");
+              return;
+            }
+            customDraw.digits = d;
+          } else {
+            const arr = numsRaw.split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 10)).filter(x => !Number.isNaN(x));
+            if (arr.length < game.count) {
+              showBanner(`කරුණාකර අංක ${game.count}ක් ඇතුළත් කරන්න.`, "error");
+              return;
+            }
+            customDraw.numbers = arr.slice(0, game.count);
+          }
+          hideBanner();
+          renderResult(ticket, customDraw);
+        });
+        area.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        return;
+      }
+
+      const res = evaluateTicket(ticket, draw);
+      const isWin = res.won;
+      const prizeStr = res.unverifiedPrize
+        ? "නිල NLB අඩවියෙන් තහවුරු කරන්න"
+        : (res.prize > 0 ? formatRs(res.prize) : "රු. 0.00");
+
+      const headerBg = isWin
+        ? "bg-gradient-to-br from-emerald-700 to-teal-800 text-white"
+        : "bg-slate-800 text-white";
+
+      const ticketBallsHtml = game.type === "letter_digits"
+        ? ticket.digits.split("").map((d, i) => `<span class="ball num-font ${res.matchedIdx.has(i) ? "match" : ""}">${escapeHtml(d)}</span>`).join("")
+        : ticket.numbers.map(n => `<span class="ball num-font ${res.matchedNums.has(n) ? "match" : ""}">${pad2(n)}</span>`).join("");
+
+      const winBallsHtml = game.type === "letter_digits"
+        ? draw.digits.split("").map(d => `<span class="${winBallCls} num-font">${escapeHtml(d)}</span>`).join("")
+        : draw.numbers.map(n => `<span class="${winBallCls} num-font">${pad2(n)}</span>`).join("");
+
+      area.innerHTML = `
+        <div class="bg-white rounded-2xl border ${isWin ? "border-emerald-300" : "border-slate-200"} shadow-md overflow-hidden">
+          <div class="${headerBg} p-5 text-center space-y-1.5">
+            <div class="inline-flex items-center gap-2 text-xs font-bold bg-white/15 px-3 py-1 rounded-full">
+              <span>${escapeHtml(ticket.board)}</span>
+              <span>•</span>
+              <span>${escapeHtml(game.nameSi)}</span>
+              <span>•</span>
+              <span class="num-font">වාරය ${escapeHtml(draw.drawNo)}</span>
+            </div>
+            <h2 class="text-2xl font-extrabold pt-1">${isWin ? (res.unverifiedPrize ? "ගැලපීම් හමුවිය!" : "සුබ පැතුම්! ඔබ දිනුම්!") : "දිනුමක් නැත"}</h2>
+            <p class="text-xl sm:text-2xl font-black text-amber-300 num-font">${escapeHtml(prizeStr)}</p>
+            <p class="text-xs sm:text-sm text-white/90">${escapeHtml(res.label)}</p>
+          </div>
+
+          <div class="p-4 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pb-2 border-b border-slate-100">
+              <span>දිනය: <strong class="text-slate-800 num-font">${escapeHtml(draw.date || ticket.date || "—")}</strong></span>
+              ${ticket.serial ? `<span>ටිකට් අංකය: <strong class="text-slate-800 num-font">${escapeHtml(ticket.serial)}</strong></span>` : ""}
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-slate-600 mb-2">ඔබේ ටිකට්පත</p>
+              <div class="flex flex-wrap items-center gap-2">
+                ${game.type !== "none_pool" ? `<span class="ball num-font ${res.symbolMatch ? "match" : ""}">${escapeHtml(formatSymbol(game, ticket.symbol) || "—")}</span>` : ""}
+                ${ticketBallsHtml}
+              </div>
+            </div>
+
+            <div>
+              <p class="text-xs font-bold text-slate-600 mb-2">දිනුම් අංක</p>
+              <div class="flex flex-wrap items-center gap-2">
+                ${game.type !== "none_pool" ? `<span class="${winBallCls} num-font">${escapeHtml(formatSymbol(game, draw.symbol) || "—")}</span>` : ""}
+                ${winBallsHtml}
+              </div>
+            </div>
+
+            <div class="text-xs text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-100">
+              <strong class="text-slate-700">කොළ පැහැයෙන්</strong> පෙන්වා ඇත්තේ දිනුම් අංක සමඟ ගැලපෙන කොටස් ය.
+              ${isWin ? " ඕනෑම දිනුමක් ලබා ගැනීමට පෙර නිල ලොතරැයි මණ්ඩලයෙන් තහවුරු කරගන්න." : ""}
+            </div>
+          </div>
+        </div>
+      `;
+      area.classList.remove("hidden");
+      area.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function processQRText(text) {
+      const parsed = parseLotteryQR(text);
+      if (!parsed || parsed.error) {
+        showBanner(parsed ? parsed.error : "QR කේතය කියවිය නොහැකි විය.", "error");
+        return;
+      }
+      hideBanner();
+      const draw = findDraw(parsed.gameId, parsed.drawNo);
+      renderResult(parsed, draw);
+    }
+
+    // Camera QR Scanning
+    async function startCamera() {
+      hideBanner();
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showBanner("මෙම බ්‍රව්සරය කැමරාවට සහය නොදක්වයි. කරුණාකර ඡායාරූපයක් තෝරන්න හෝ QR පෙළ අලවන්න.", "warn");
+        return;
+      }
+      try {
+        videoStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false
+        });
+        const video = document.getElementById("qr-video");
+        video.srcObject = videoStream;
+        await video.play();
+        video.classList.remove("hidden");
+        document.getElementById("camera-placeholder").classList.add("hidden");
+        document.getElementById("scan-overlay").classList.remove("hidden");
+        document.getElementById("btn-start-cam").classList.add("hidden");
+        document.getElementById("btn-stop-cam").classList.remove("hidden");
+        scanLoop();
+      } catch (err) {
+        showBanner("කැමරාව ආරම්භ කළ නොහැකි විය. අවසර ලබා දී ඇත්දැයි පරීක්ෂා කරන්න හෝ ඡායාරූපයක් උඩුගත කරන්න.", "warn");
+      }
+    }
+
+    function stopCamera() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (videoStream) {
+        videoStream.getTracks().forEach(t => t.stop());
+        videoStream = null;
+      }
+      const video = document.getElementById("qr-video");
+      video.pause();
+      video.srcObject = null;
+      video.classList.add("hidden");
+      document.getElementById("camera-placeholder").classList.remove("hidden");
+      document.getElementById("scan-overlay").classList.add("hidden");
+      document.getElementById("btn-start-cam").classList.remove("hidden");
+      document.getElementById("btn-stop-cam").classList.add("hidden");
+    }
+
+    function scanLoop() {
+      const video = document.getElementById("qr-video");
+      const canvas = document.getElementById("qr-canvas");
+      if (video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        if (typeof jsQR === "function") {
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
+          if (code && code.data) {
+            stopCamera();
+            document.getElementById("input-qr-raw").value = code.data;
+            processQRText(code.data);
+            return;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(scanLoop);
+    }
+
+    function handleImageUpload(file) {
+      if (!file) return;
+      hideBanner();
+      if (typeof jsQR !== "function") {
+        showBanner("QR පුස්තකාලය පූරණය වී නැත. අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.getElementById("qr-canvas");
+          const maxDim = 1200;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            const scale = maxDim / Math.max(w, h);
+            w = Math.round(w * scale);
+            h = Math.round(h * scale);
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d", { willReadFrequently: true });
+          ctx.drawImage(img, 0, 0, w, h);
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: "attemptBoth" });
+          if (code && code.data) {
+            document.getElementById("input-qr-raw").value = code.data;
+            processQRText(code.data);
+          } else {
+            showBanner("මෙම ඡායාරූපයේ පැහැදිලි QR කේතයක් හමු නොවීය. වඩාත් පැහැදිලි ඡායාරූපයක් උත්සාහ කරන්න.", "warn");
+          }
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Manual Form Population
+    function populateManualGames() {
+      const board = document.getElementById("manual-board").value;
+      const gameSel = document.getElementById("manual-game");
+      gameSel.innerHTML = "";
+      Object.entries(GAMES)
+        .filter(([, g]) => g.board === board)
+        .forEach(([id, g]) => {
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = g.nameSi;
+          gameSel.appendChild(opt);
+        });
+      populateManualDraws();
+      updateManualInputs();
+    }
+
+    function populateManualDraws() {
+      const gameId = document.getElementById("manual-game").value;
+      const drawSel = document.getElementById("manual-draw");
+      drawSel.innerHTML = "";
+      const list = DRAWS.filter(d => d.gameId === gameId).sort((a, b) => b.date.localeCompare(a.date));
+      list.forEach(d => {
+        const opt = document.createElement("option");
+        opt.value = d.drawNo;
+        opt.textContent = `වාරය ${d.drawNo} (${d.date})`;
+        drawSel.appendChild(opt);
+      });
+    }
+
+    function updateManualInputs() {
+      const gameId = document.getElementById("manual-game").value;
+      const game = GAMES[gameId];
+      const symWrap = document.getElementById("manual-symbol-wrap");
+      const symLabel = document.getElementById("manual-symbol-label");
+      const symCont = document.getElementById("manual-symbol-container");
+      const numLabel = document.getElementById("manual-numbers-label");
+      const numInput = document.getElementById("manual-numbers");
+      const numHint = document.getElementById("manual-numbers-hint");
+
+      if (game.type === "none_pool") {
+        symWrap.classList.add("hidden");
+      } else if (game.type === "zodiac_pool") {
+        symWrap.classList.remove("hidden");
+        symLabel.textContent = "ලග්නය";
+        symCont.innerHTML = `<select id="manual-symbol" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          ${Object.entries(ZODIAC_SI).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}
+        </select>`;
+      } else {
+        symWrap.classList.remove("hidden");
+        symLabel.textContent = "ඉංග්‍රීසි අක්ෂරය (A-Z)";
+        symCont.innerHTML = `<input id="manual-symbol" type="text" maxlength="1" placeholder="උදා: S"
+          class="num-font w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" />`;
+      }
+
+      if (game.type === "letter_digits") {
+        numLabel.textContent = "ටිකට්පතේ අංක 6";
+        numInput.placeholder = "උදා: 123776";
+        numHint.textContent = "අංක 6 පිළිවෙළට ඇතුළත් කරන්න.";
+      } else {
+        numLabel.textContent = `ටිකට්පතේ අංක ${game.count}`;
+        numInput.placeholder = game.count === 3 ? "උදා: 22 28 30" : "උදා: 16 40 50 60";
+        numHint.textContent = "අංක හිස්තැනකින් (Space) වෙන් කර ඇතුළත් කරන්න.";
+      }
+    }
+
+    function switchTab(target) {
+      const tabs = ["scan", "manual", "db"];
+      if (target !== "scan") stopCamera();
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === target) {
+          btn.classList.add("active", "text-slate-700");
+          btn.classList.remove("text-slate-600");
+          btn.setAttribute("aria-selected", "true");
+          panel.classList.remove("hidden");
+        } else {
+          btn.classList.remove("active", "text-slate-700");
+          btn.classList.add("text-slate-600");
+          btn.setAttribute("aria-selected", "false");
+          panel.classList.add("hidden");
+        }
+      });
+      hideBanner();
+    }
+
+    function populateDbFilterGames() {
+      const board = document.getElementById("db-filter-board").value;
+      const sel = document.getElementById("db-filter-game");
+      const prev = sel.value;
+      sel.innerHTML = `<option value="ALL">සියලු ලොතරැයි</option>`;
+      Object.entries(GAMES)
+        .filter(([, g]) => board === "ALL" || g.board === board)
+        .forEach(([id, g]) => {
+          const opt = document.createElement("option");
+          opt.value = id;
+          opt.textContent = `${g.nameSi} (${g.board})`;
+          sel.appendChild(opt);
+        });
+      if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function populateAddGameSelect() {
+      const sel = document.getElementById("add-game");
+      sel.innerHTML = Object.entries(GAMES)
+        .map(([id, g]) => `<option value="${id}">${g.nameSi} (${g.board})</option>`)
+        .join("");
+      updateAddFormInputs();
+    }
+
+    function updateAddFormInputs() {
+      const gameId = document.getElementById("add-game").value;
+      const game = GAMES[gameId];
+      const symWrap = document.getElementById("add-symbol-wrap");
+      const symLabel = document.getElementById("add-symbol-label");
+      const symCont = document.getElementById("add-symbol-container");
+      const numLabel = document.getElementById("add-numbers-label");
+      const numInput = document.getElementById("add-numbers");
+
+      if (game.type === "none_pool") {
+        symWrap.classList.add("hidden");
+      } else if (game.type === "zodiac_pool") {
+        symWrap.classList.remove("hidden");
+        symLabel.textContent = "ලග්නය";
+        symCont.innerHTML = `<select id="add-symbol" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          ${Object.entries(ZODIAC_SI).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}
+        </select>`;
+      } else {
+        symWrap.classList.remove("hidden");
+        symLabel.textContent = "අක්ෂරය (A-Z)";
+        symCont.innerHTML = `<input id="add-symbol" type="text" maxlength="1" required placeholder="උදා: S"
+          class="num-font w-full rounded-xl border border-slate-300 px-3 py-2 text-xs sm:text-sm font-bold uppercase focus:outline-none focus:ring-2 focus:ring-emerald-600" />`;
+      }
+
+      if (game.type === "letter_digits") {
+        numLabel.textContent = "ජයග්‍රාහී අංක 6";
+        numInput.placeholder = "උදා: 649096";
+      } else {
+        numLabel.textContent = `ජයග්‍රාහී අංක ${game.count}`;
+        numInput.placeholder = game.count === 3 ? "උදා: 22 28 30" : "උදා: 12 30 64 73";
+      }
+    }
+
+    function renderSavedDrawsList() {
+      const box = document.getElementById("saved-draws-list");
+      const statsEl = document.getElementById("db-stats-text");
+      const countEl = document.getElementById("db-result-count");
+
+      const allDates = DRAWS.map(d => d.date).filter(Boolean).sort();
+      const dateRange = allDates.length ? `${allDates[0]} – ${allDates[allDates.length - 1]}` : "—";
+      statsEl.textContent = `වාර්තා ${DRAWS.length}ක් • දින පරාසය: ${dateRange}${customDraws.length ? ` (ඔබ එක් කළ: ${customDraws.length})` : ""}`;
+
+      const boardFilter = document.getElementById("db-filter-board").value;
+      const gameFilter = document.getElementById("db-filter-game").value;
+      const fromDate = document.getElementById("db-filter-from").value;
+      const toDate = document.getElementById("db-filter-to").value;
+      const searchQ = document.getElementById("db-filter-search").value.trim().toLowerCase();
+
+      const filtered = DRAWS.filter(d => {
+        const g = GAMES[d.gameId];
+        if (!g) return false;
+        if (boardFilter !== "ALL" && g.board !== boardFilter) return false;
+        if (gameFilter !== "ALL" && d.gameId !== gameFilter) return false;
+        if (fromDate && d.date < fromDate) return false;
+        if (toDate && d.date > toDate) return false;
+        if (searchQ && !String(d.drawNo).toLowerCase().includes(searchQ) && !g.nameSi.toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
+      countEl.textContent = `ප්‍රතිඵල ${filtered.length}ක් හමුවිය`;
+
+      if (filtered.length === 0) {
+        box.innerHTML = `<div class="text-center py-6 text-slate-500 text-xs sm:text-sm">මෙම පෙරහනට ගැලපෙන දිනුම් වාර්තා නොමැත.</div>`;
+        return;
+      }
+
+      box.innerHTML = filtered.map(d => {
+        const g = GAMES[d.gameId];
+        const badge = g.board === "DLB"
+          ? "bg-emerald-100 text-emerald-900"
+          : "bg-blue-100 text-blue-900";
+        const val = g.type === "letter_digits"
+          ? `${d.symbol} ${d.digits}`
+          : `${d.symbol ? formatSymbol(g, d.symbol) + " " : ""}${d.numbers.map(pad2).join(" ")}`;
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 px-3 rounded-xl bg-slate-50 border border-slate-200/70">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-bold px-1.5 py-0.5 rounded ${badge}">${g.board}</span>
+                <span class="font-bold text-slate-800">${g.nameSi}</span>
+                <span class="text-slate-500 num-font">#${escapeHtml(d.drawNo)}</span>
+                ${d.isCustom ? `<span class="text-[10px] font-bold bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded">ඔබේ දත්ත</span>` : ""}
+              </div>
+              <div class="text-[11px] text-slate-500 num-font">${escapeHtml(d.date)}</div>
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+              <span class="font-bold text-slate-900 num-font text-xs sm:text-sm">${escapeHtml(val)}</span>
+              <button type="button" data-check-game="${escapeHtml(d.gameId)}" data-check-draw="${escapeHtml(d.drawNo)}"
+                class="btn-db-check text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 transition">
+                පරීක්ෂා
+              </button>
+              ${d.isCustom ? `<button type="button" data-del-game="${escapeHtml(d.gameId)}" data-del-draw="${escapeHtml(d.drawNo)}"
+                class="btn-db-del text-[11px] font-bold px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition" title="මකන්න">✕</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll(".btn-db-check").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const gid = btn.getAttribute("data-check-game");
+          const dno = btn.getAttribute("data-check-draw");
+          const g = GAMES[gid];
+          if (!g) return;
+          document.getElementById("manual-board").value = g.board;
+          populateManualGames();
+          document.getElementById("manual-game").value = gid;
+          populateManualDraws();
+          updateManualInputs();
+          document.getElementById("manual-draw").value = dno;
+          switchTab("manual");
+        });
+      });
+
+      box.querySelectorAll(".btn-db-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const gid = btn.getAttribute("data-del-game");
+          const dno = String(btn.getAttribute("data-del-draw")).replace(/^0+/, "");
+          customDraws = customDraws.filter(x => !(x.gameId === gid && String(x.drawNo).replace(/^0+/, "") === dno));
+          saveCustomDatabase();
+          mergeDatabase();
+          populateManualDraws();
+          renderSavedDrawsList();
+          showBanner("තෝරාගත් වාර්තාව දත්ත ගබඩාවෙන් ඉවත් කරන ලදී.", "info");
+        });
+      });
+    }
+
+    // Event Wiring
+    document.getElementById("tab-scan").addEventListener("click", () => switchTab("scan"));
+    document.getElementById("tab-manual").addEventListener("click", () => switchTab("manual"));
+    document.getElementById("tab-db").addEventListener("click", () => switchTab("db"));
+
+    document.getElementById("db-filter-board").addEventListener("change", () => {
+      populateDbFilterGames();
+      renderSavedDrawsList();
+    });
+    document.getElementById("db-filter-game").addEventListener("change", renderSavedDrawsList);
+    document.getElementById("db-filter-from").addEventListener("change", renderSavedDrawsList);
+    document.getElementById("db-filter-to").addEventListener("change", renderSavedDrawsList);
+    document.getElementById("db-filter-search").addEventListener("input", renderSavedDrawsList);
+    document.querySelectorAll(".btn-db-range").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-range");
+        if (val === "all") {
+          document.getElementById("db-filter-from").value = "";
+          document.getElementById("db-filter-to").value = "";
+        } else {
+          const days = parseInt(val, 10);
+          const dates = DRAWS.map(d => d.date).filter(Boolean).sort();
+          const latestStr = dates.length ? dates[dates.length - 1] : new Date().toISOString().slice(0, 10);
+          const end = new Date(latestStr + "T00:00:00");
+          const start = new Date(end);
+          start.setDate(start.getDate() - (days - 1));
+          const fmt = d => d.toISOString().slice(0, 10);
+          document.getElementById("db-filter-from").value = fmt(start);
+          document.getElementById("db-filter-to").value = fmt(end);
+        }
+        renderSavedDrawsList();
+      });
+    });
+
+    document.getElementById("btn-db-reset").addEventListener("click", () => {
+      document.getElementById("db-filter-board").value = "ALL";
+      populateDbFilterGames();
+      document.getElementById("db-filter-game").value = "ALL";
+      document.getElementById("db-filter-from").value = "";
+      document.getElementById("db-filter-to").value = "";
+      document.getElementById("db-filter-search").value = "";
+      renderSavedDrawsList();
+    });
+
+    document.getElementById("add-game").addEventListener("change", updateAddFormInputs);
+    document.getElementById("db-add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const gameId = document.getElementById("add-game").value;
+      const game = GAMES[gameId];
+      const drawNo = document.getElementById("add-draw-no").value.trim();
+      const date = document.getElementById("add-date").value;
+      const symEl = document.getElementById("add-symbol");
+      const symbol = symEl ? symEl.value.trim() : "";
+      const rawNums = document.getElementById("add-numbers").value.trim();
+      const jpRaw = document.getElementById("add-jackpot").value.trim();
+      const jackpot = jpRaw ? parseFloat(jpRaw) : null;
+
+      if (!drawNo || !date || !rawNums) {
+        showBanner("කරුණාකර අවශ්‍ය සියලුම තොරතුරු ඇතුළත් කරන්න.", "warn");
+        return;
+      }
+
+      const rec = {
+        gameId,
+        drawNo,
+        date,
+        symbol: game.type === "zodiac_pool" ? symbol.toLowerCase() : symbol.toUpperCase(),
+        jackpot: Number.isNaN(jackpot) ? null : jackpot
+      };
+
+      if (game.type === "letter_digits") {
+        const d = rawNums.replace(/\D/g, "");
+        if (d.length !== 6) {
+          showBanner("මහජන සම්පත සඳහා අංක 6ක් ඇතුළත් කරන්න.", "error");
+          return;
+        }
+        rec.digits = d;
+      } else {
+        const arr = rawNums.split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 10)).filter(x => !Number.isNaN(x));
+        if (arr.length < game.count) {
+          showBanner(`කරුණාකර අංක ${game.count}ක් ඇතුළත් කරන්න.`, "error");
+          return;
+        }
+        rec.numbers = arr.slice(0, game.count);
+      }
+
+      const normNo = String(drawNo).replace(/^0+/, "");
+      customDraws = customDraws.filter(x => !(x.gameId === gameId && String(x.drawNo).replace(/^0+/, "") === normNo));
+      customDraws.push(rec);
+      saveCustomDatabase();
+      mergeDatabase();
+      populateManualDraws();
+      renderSavedDrawsList();
+      document.getElementById("db-add-form").reset();
+      updateAddFormInputs();
+      showBanner(`${game.nameSi} වාරය ${drawNo} දත්ත ගබඩාවට සාර්ථකව සුරැකිණි!`, "success");
+    });
+
+    document.getElementById("btn-export-db").addEventListener("click", () => {
+      const cleanExport = DRAWS.map(({ isCustom, ...rest }) => rest);
+      const blob = new Blob([JSON.stringify(cleanExport, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sri-lanka-lottery-results-db.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showBanner("දත්ත ගබඩාව JSON ගොනුවක් ලෙස බාගත කරන ලදී.", "success");
+    });
+
+    document.getElementById("input-import-db").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!Array.isArray(data)) throw new Error("Invalid format");
+          let added = 0;
+          data.forEach(item => {
+            if (item && item.gameId && GAMES[item.gameId] && item.drawNo && item.date) {
+              const normNo = String(item.drawNo).replace(/^0+/, "");
+              customDraws = customDraws.filter(x => !(x.gameId === item.gameId && String(x.drawNo).replace(/^0+/, "") === normNo));
+              customDraws.push(item);
+              added++;
+            }
+          });
+          saveCustomDatabase();
+          mergeDatabase();
+          populateManualDraws();
+          renderSavedDrawsList();
+          showBanner(`වලංගු දිනුම් වාර්තා ${added}ක් දත්ත ගබඩාවට එක් කරන ලදී!`, "success");
+        } catch (err) {
+          showBanner("වලංගු JSON ගොනුවක් තෝරන්න.", "error");
+        }
+      };
+      reader.readAsText(f);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-start-cam").addEventListener("click", startCamera);
+    document.getElementById("btn-stop-cam").addEventListener("click", stopCamera);
+    document.getElementById("input-qr-file").addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleImageUpload(f);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-check-raw").addEventListener("click", () => {
+      const val = document.getElementById("input-qr-raw").value.trim();
+      if (!val) {
+        showBanner("කරුණාකර QR පෙළ ඇතුළත් කරන්න.", "warn");
+        return;
+      }
+      processQRText(val);
+    });
+
+    document.getElementById("btn-clear-raw").addEventListener("click", () => {
+      document.getElementById("input-qr-raw").value = "";
+      document.getElementById("result-area").classList.add("hidden");
+      hideBanner();
+    });
+
+    document.getElementById("btn-sample-dlb").addEventListener("click", () => {
+      document.getElementById("input-qr-raw").value = SAMPLE_DLB;
+      processQRText(SAMPLE_DLB);
+    });
+
+    document.getElementById("btn-sample-nlb").addEventListener("click", () => {
+      document.getElementById("input-qr-raw").value = SAMPLE_NLB;
+      processQRText(SAMPLE_NLB);
+    });
+
+    document.getElementById("btn-sample-win").addEventListener("click", () => {
+      document.getElementById("input-qr-raw").value = SAMPLE_WIN;
+      processQRText(SAMPLE_WIN);
+    });
+
+    document.getElementById("manual-board").addEventListener("change", populateManualGames);
+    document.getElementById("manual-game").addEventListener("change", () => {
+      populateManualDraws();
+      updateManualInputs();
+    });
+
+    document.getElementById("btn-check-manual").addEventListener("click", () => {
+      const board = document.getElementById("manual-board").value;
+      const gameId = document.getElementById("manual-game").value;
+      const drawNo = document.getElementById("manual-draw").value;
+      const game = GAMES[gameId];
+      const symEl = document.getElementById("manual-symbol");
+      const symbol = symEl ? symEl.value.trim() : "";
+      const rawNums = document.getElementById("manual-numbers").value.trim();
+
+      if (!rawNums) {
+        showBanner("කරුණාකර ඔබේ ටිකට්පතේ අංක ඇතුළත් කරන්න.", "warn");
+        return;
+      }
+
+      const draw = findDraw(gameId, drawNo);
+      const ticket = { board, gameId, drawNo, date: draw ? draw.date : "", serial: "", symbol, numbers: [], digits: "" };
+
+      if (game.type === "letter_digits") {
+        const d = rawNums.replace(/\D/g, "");
+        if (d.length !== 6) {
+          showBanner("මහජන සම්පත සඳහා අංක 6ක් ඇතුළත් කරන්න.", "error");
+          return;
+        }
+        ticket.digits = d;
+      } else {
+        const arr = rawNums.split(/[\s,]+/).filter(Boolean).map(x => parseInt(x, 10)).filter(x => !Number.isNaN(x));
+        if (arr.length < game.count) {
+          showBanner(`කරුණාකර අංක ${game.count}ක් හිස්තැනකින් වෙන් කර ඇතුළත් කරන්න.`, "error");
+          return;
+        }
+        ticket.numbers = arr.slice(0, game.count);
+      }
+
+      hideBanner();
+      renderResult(ticket, draw);
+    });
+
+    let remoteDraws = [];
+
+    const _origMerge = mergeDatabase;
+    mergeDatabase = function () {
+      const map = new Map();
+      DEFAULT_DRAWS.forEach(d => {
+        map.set(`${d.gameId}__${String(d.drawNo).replace(/^0+/, "")}`, { ...d, isCustom: false });
+      });
+      remoteDraws.forEach(d => {
+        map.set(`${d.gameId}__${String(d.drawNo).replace(/^0+/, "")}`, { ...d, isCustom: false });
+      });
+      customDraws.forEach(d => {
+        map.set(`${d.gameId}__${String(d.drawNo).replace(/^0+/, "")}`, { ...d, isCustom: true });
+      });
+      DRAWS = Array.from(map.values()).sort((a, b) => b.date.localeCompare(a.date) || Number(b.drawNo) - Number(a.drawNo));
+    };
+
+    async function loadRemoteDatabase() {
+      try {
+        if (!/^https?:$/i.test(window.location.protocol)) return;
+        const resp = await fetch("./results.json", { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (Array.isArray(data) && data.length > 0) {
+          remoteDraws = data.filter(d => d && d.gameId && GAMES[d.gameId] && d.drawNo && d.date);
+          mergeDatabase();
+          populateManualDraws();
+          renderSavedDrawsList();
+        }
+      } catch (e) {
+        // Silently fall back to built-in results when results.json is unavailable
+      }
+    }
+
+    // Init
+    loadDatabase();
+    populateManualGames();
+    populateDbFilterGames();
+    populateAddGameSelect();
+    renderSavedDrawsList();
+    loadRemoteDatabase();
+  </script>
+</body>
+</html>
