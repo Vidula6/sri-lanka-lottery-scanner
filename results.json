@@ -1441,6 +1441,19 @@
     "jackpot": null
   },
   {
+    "gameId": "shanida",
+    "drawNo": "5517",
+    "date": "2026-11-25",
+    "symbol": "T",
+    "numbers": [
+      5,
+      9,
+      56,
+      79
+    ],
+    "jackpot": null
+  },
+  {
     "gameId": "super_ball",
     "drawNo": "3356",
     "date": "2026-11-25",
@@ -1475,6 +1488,19 @@
       10,
       15,
       16
+    ],
+    "jackpot": null
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5516",
+    "date": "2026-11-24",
+    "symbol": "B",
+    "numbers": [
+      34,
+      42,
+      43,
+      73
     ],
     "jackpot": null
   },
@@ -1517,6 +1543,19 @@
     "jackpot": null
   },
   {
+    "gameId": "shanida",
+    "drawNo": "5515",
+    "date": "2026-11-23",
+    "symbol": "T",
+    "numbers": [
+      3,
+      11,
+      22,
+      71
+    ],
+    "jackpot": null
+  },
+  {
     "gameId": "super_ball",
     "drawNo": "3354",
     "date": "2026-11-23",
@@ -1551,6 +1590,19 @@
       10,
       22,
       46
+    ],
+    "jackpot": null
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5514",
+    "date": "2026-11-22",
+    "symbol": "S",
+    "numbers": [
+      11,
+      16,
+      33,
+      42
     ],
     "jackpot": null
   },
@@ -2486,6 +2538,19 @@
     "jackpot": null
   },
   {
+    "gameId": "ada_kotipathi",
+    "drawNo": "3161",
+    "date": "2026-11-04",
+    "symbol": "M",
+    "numbers": [
+      40,
+      50,
+      59,
+      69
+    ],
+    "jackpot": null
+  },
+  {
     "gameId": "sasiri",
     "drawNo": "1165",
     "date": "2026-11-04",
@@ -2698,6 +2763,19 @@
       33,
       36,
       37
+    ],
+    "jackpot": null
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5491",
+    "date": "2026-10-30",
+    "symbol": "S",
+    "numbers": [
+      18,
+      23,
+      37,
+      78
     ],
     "jackpot": null
   },
