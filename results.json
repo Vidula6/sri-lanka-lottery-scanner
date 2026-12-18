@@ -1,0 +1,606 @@
+[
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6404",
+    "date": "2026-12-17",
+    "symbol": "T",
+    "digits": "649096",
+    "jackpot": 20000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5539",
+    "date": "2026-12-17",
+    "symbol": "W",
+    "numbers": [
+      18,
+      31,
+      41,
+      69
+    ],
+    "jackpot": 66396826.8
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5090",
+    "date": "2026-12-17",
+    "symbol": "libra",
+    "numbers": [
+      21,
+      25,
+      43,
+      46
+    ],
+    "jackpot": 3688455.2
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4646",
+    "date": "2026-12-17",
+    "symbol": "S",
+    "numbers": [
+      12,
+      30,
+      64,
+      73
+    ],
+    "jackpot": 67283540.8
+  },
+  {
+    "gameId": "super_ball",
+    "drawNo": "3378",
+    "date": "2026-12-17",
+    "symbol": "A",
+    "numbers": [
+      6,
+      16,
+      68,
+      76
+    ],
+    "jackpot": 103782195.2
+  },
+  {
+    "gameId": "ada_kotipathi",
+    "drawNo": "3204",
+    "date": "2026-12-17",
+    "symbol": "S",
+    "numbers": [
+      11,
+      19,
+      31,
+      57
+    ],
+    "jackpot": 52923420.8
+  },
+  {
+    "gameId": "dhana_nidhanaya",
+    "drawNo": "2434",
+    "date": "2026-12-17",
+    "symbol": "S",
+    "numbers": [
+      28,
+      46,
+      55,
+      68
+    ],
+    "jackpot": null
+  },
+  {
+    "gameId": "handahana",
+    "drawNo": "1713",
+    "date": "2026-12-17",
+    "symbol": "leo",
+    "numbers": [
+      40,
+      44,
+      56,
+      59
+    ],
+    "jackpot": 3021074.8
+  },
+  {
+    "gameId": "sasiri",
+    "drawNo": "1208",
+    "date": "2026-12-17",
+    "symbol": "",
+    "numbers": [
+      22,
+      28,
+      30
+    ],
+    "jackpot": 200000
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6403",
+    "date": "2026-12-16",
+    "symbol": "Y",
+    "digits": "543019",
+    "jackpot": 21086128
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5538",
+    "date": "2026-12-16",
+    "symbol": "V",
+    "numbers": [
+      26,
+      33,
+      46,
+      61
+    ],
+    "jackpot": 66229346.4
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5089",
+    "date": "2026-12-16",
+    "symbol": "libra",
+    "numbers": [
+      32,
+      40,
+      52,
+      62
+    ],
+    "jackpot": 3343620
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4645",
+    "date": "2026-12-16",
+    "symbol": "U",
+    "numbers": [
+      5,
+      20,
+      28,
+      48
+    ],
+    "jackpot": 66871736.8
+  },
+  {
+    "gameId": "super_ball",
+    "drawNo": "3377",
+    "date": "2026-12-16",
+    "symbol": "L",
+    "numbers": [
+      4,
+      25,
+      78,
+      79
+    ],
+    "jackpot": 103471688
+  },
+  {
+    "gameId": "ada_kotipathi",
+    "drawNo": "3203",
+    "date": "2026-12-16",
+    "symbol": "C",
+    "numbers": [
+      6,
+      49,
+      50,
+      73
+    ],
+    "jackpot": 52536630.4
+  },
+  {
+    "gameId": "handahana",
+    "drawNo": "1712",
+    "date": "2026-12-16",
+    "symbol": "aries",
+    "numbers": [
+      2,
+      7,
+      11,
+      30
+    ],
+    "jackpot": 3000000
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6402",
+    "date": "2026-12-15",
+    "symbol": "K",
+    "digits": "546527",
+    "jackpot": 20681704
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5537",
+    "date": "2026-12-15",
+    "symbol": "H",
+    "numbers": [
+      13,
+      23,
+      25,
+      75
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5088",
+    "date": "2026-12-15",
+    "symbol": "aries",
+    "numbers": [
+      15,
+      25,
+      40,
+      42
+    ],
+    "jackpot": 3000000
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4644",
+    "date": "2026-12-15",
+    "symbol": "D",
+    "numbers": [
+      22,
+      39,
+      51,
+      60
+    ],
+    "jackpot": 66871736.8
+  },
+  {
+    "gameId": "super_ball",
+    "drawNo": "3376",
+    "date": "2026-12-15",
+    "symbol": "R",
+    "numbers": [
+      26,
+      51,
+      76,
+      78
+    ],
+    "jackpot": 103162522.4
+  },
+  {
+    "gameId": "ada_kotipathi",
+    "drawNo": "3202",
+    "date": "2026-12-15",
+    "symbol": "I",
+    "numbers": [
+      8,
+      19,
+      38,
+      76
+    ],
+    "jackpot": 52152012
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6401",
+    "date": "2026-12-14",
+    "symbol": "V",
+    "digits": "985785",
+    "jackpot": 20000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5536",
+    "date": "2026-12-14",
+    "symbol": "X",
+    "numbers": [
+      21,
+      29,
+      69,
+      80
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5087",
+    "date": "2026-12-14",
+    "symbol": "libra",
+    "numbers": [
+      13,
+      20,
+      41,
+      60
+    ],
+    "jackpot": 3622847.6
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4643",
+    "date": "2026-12-14",
+    "symbol": "A",
+    "numbers": [
+      7,
+      37,
+      55,
+      76
+    ],
+    "jackpot": 66585326.4
+  },
+  {
+    "gameId": "super_ball",
+    "drawNo": "3375",
+    "date": "2026-12-14",
+    "symbol": "K",
+    "numbers": [
+      3,
+      14,
+      20,
+      64
+    ],
+    "jackpot": 102856984.8
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6400",
+    "date": "2026-12-13",
+    "symbol": "E",
+    "digits": "374874",
+    "jackpot": 20348872
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5535",
+    "date": "2026-12-13",
+    "symbol": "C",
+    "numbers": [
+      3,
+      12,
+      59,
+      76
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5086",
+    "date": "2026-12-13",
+    "symbol": "scorpio",
+    "numbers": [
+      11,
+      15,
+      58,
+      61
+    ],
+    "jackpot": 3283634.4
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4642",
+    "date": "2026-12-13",
+    "symbol": "I",
+    "numbers": [
+      11,
+      37,
+      46,
+      48
+    ],
+    "jackpot": 66472445.2
+  },
+  {
+    "gameId": "handahana",
+    "drawNo": "1709",
+    "date": "2026-12-13",
+    "symbol": "pisces",
+    "numbers": [
+      11,
+      27,
+      36,
+      54
+    ],
+    "jackpot": 3299667.2
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6399",
+    "date": "2026-12-12",
+    "symbol": "J",
+    "digits": "472372",
+    "jackpot": 20000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5534",
+    "date": "2026-12-12",
+    "symbol": "T",
+    "numbers": [
+      14,
+      26,
+      61,
+      66
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5085",
+    "date": "2026-12-12",
+    "symbol": "taurus",
+    "numbers": [
+      5,
+      15,
+      32,
+      38
+    ],
+    "jackpot": 3000000
+  },
+  {
+    "gameId": "handahana",
+    "drawNo": "1708",
+    "date": "2026-12-12",
+    "symbol": "libra",
+    "numbers": [
+      32,
+      36,
+      42,
+      60
+    ],
+    "jackpot": 3294807.6
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6398",
+    "date": "2026-12-11",
+    "symbol": "Z",
+    "digits": "200650",
+    "jackpot": 21952208
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5533",
+    "date": "2026-12-11",
+    "symbol": "M",
+    "numbers": [
+      13,
+      20,
+      41,
+      68
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4640",
+    "date": "2026-12-11",
+    "symbol": "T",
+    "numbers": [
+      7,
+      8,
+      9,
+      67
+    ],
+    "jackpot": 66142930.8
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6397",
+    "date": "2026-12-10",
+    "symbol": "C",
+    "digits": "604314",
+    "jackpot": 21593664
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5532",
+    "date": "2026-12-10",
+    "symbol": "X",
+    "numbers": [
+      7,
+      26,
+      35,
+      75
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "govisetha",
+    "drawNo": "4639",
+    "date": "2026-12-10",
+    "symbol": "L",
+    "numbers": [
+      1,
+      27,
+      53,
+      69
+    ],
+    "jackpot": 65897438
+  },
+  {
+    "gameId": "mahajana_sampatha",
+    "drawNo": "6396",
+    "date": "2026-12-09",
+    "symbol": "J",
+    "digits": "612762",
+    "jackpot": 21339152
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5531",
+    "date": "2026-12-09",
+    "symbol": "H",
+    "numbers": [
+      56,
+      61,
+      65,
+      78
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "lagna_wasana",
+    "drawNo": "5082",
+    "date": "2026-12-09",
+    "symbol": "capricorn",
+    "numbers": [
+      12,
+      19,
+      32,
+      62
+    ],
+    "jackpot": 3000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5530",
+    "date": "2026-12-08",
+    "symbol": "F",
+    "numbers": [
+      29,
+      40,
+      55,
+      61
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5529",
+    "date": "2026-12-07",
+    "symbol": "Q",
+    "numbers": [
+      21,
+      44,
+      45,
+      76
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5528",
+    "date": "2026-12-06",
+    "symbol": "B",
+    "numbers": [
+      11,
+      13,
+      22,
+      76
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5527",
+    "date": "2026-12-05",
+    "symbol": "X",
+    "numbers": [
+      48,
+      52,
+      56,
+      64
+    ],
+    "jackpot": 50000000
+  },
+  {
+    "gameId": "shanida",
+    "drawNo": "5526",
+    "date": "2026-12-04",
+    "symbol": "L",
+    "numbers": [
+      9,
+      31,
+      42,
+      77
+    ],
+    "jackpot": 50000000
+  }
+]
