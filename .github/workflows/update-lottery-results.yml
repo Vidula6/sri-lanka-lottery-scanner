@@ -6,7 +6,12 @@ on:
     - cron: "0 16 * * *"
     # Backup check at 11:00 PM Sri Lanka time (17:30 UTC)
     - cron: "30 17 * * *"
-  workflow_dispatch: # Allows manual 1-click run from GitHub Actions tab
+  workflow_dispatch:
+    inputs:
+      backfill_days:
+        description: "How many past draws to check per lottery (65 = ~2 months)"
+        required: false
+        default: "65"
 
 permissions:
   contents: write
@@ -26,7 +31,9 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Fetch and merge latest NLB & DLB results
+      - name: Fetch and merge latest + past 2 months of NLB & DLB results
+        env:
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '65' }}
         run: python scripts/update_results.py
 
       - name: Commit updated results.json if changed
